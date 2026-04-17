@@ -1,0 +1,88 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.kargathra.timegrapher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.kargathra.timegrapher"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    buildFeatures {
+        compose true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion '1.5.10'
+    }
+
+    // ── Future: NDK + Oboe ─────────────────────────────────────────────────
+    // If Kotlin-layer audio processing causes frame drops or timing jitter,
+    // the next step is Oboe — Google's C++ ultra-low-latency audio library.
+    // Oboe uses AAudio (Android 8+) with automatic fallback to OpenSL ES.
+    // To enable:
+    //   1. Install NDK and CMake via SDK Manager
+    //   2. Add to defaultConfig: externalNativeBuild { cmake { cppFlags "-std=c++17" } }
+    //   3. Add: externalNativeBuild { cmake { path "src/main/cpp/CMakeLists.txt" } }
+    //   4. Add dependency: implementation 'com.google.oboe:oboe:1.8.0'
+    //   5. Move TimegrapherEngine to C++ with JNI callbacks to Kotlin
+    // ──────────────────────────────────────────────────────────────────────
+}
+
+dependencies {
+    // ── Jetpack Compose ────────────────────────────────────────────────────
+    implementation platform('androidx.compose:compose-bom:2024.02.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.animation:animation'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+
+    // ── AndroidX core ──────────────────────────────────────────────────────
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
+    implementation 'androidx.activity:activity-compose:1.8.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0'
+
+    // ── Coroutines ─────────────────────────────────────────────────────────
+    // Audio processing runs on Dispatchers.IO — keeps UI thread free
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+
+    // ── Settings persistence ───────────────────────────────────────────────
+    implementation 'androidx.datastore:datastore-preferences:1.0.0'
+
+    // ── Future: TarsosDSP ──────────────────────────────────────────────────
+    // Battle-tested Java DSP library with onset detection, pitch detection,
+    // and audio feature extraction. Useful if the custom Kotlin detector
+    // needs a more robust onset detection algorithm.
+    // To enable: uncomment the line below
+    // implementation 'be.tarsos.dsp:core:2.5'
+
+    // ── Future: Oboe (ultra-low latency C++ audio) ─────────────────────────
+    // See NDK setup notes in the android {} block above.
+    // implementation 'com.google.oboe:oboe:1.8.0'
+}
